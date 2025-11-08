@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Face Attendance (OpenCV)</title>
+</head>
+<body>
+    <h1>Face Attendance System (OpenCV LBPH)</h1>
+    
+    
+    {% if messages %}
+        {% for message in messages %}
+            <p style="color:{% if message.tags == 'error' %}red{% else %}green{% endif %}; font-weight: bold;">
+                {{ message }}
+            </p>
+        {% endfor %}
+    {% endif %}
+    
+    
+    <p style="color:green;">{{ msg }}</p>
+
+    <h3>Register Face</h3>
+    <form method="post">
+        {% csrf_token %}
+        <input type="text" name="name" placeholder="Enter Name" required><br>
+        <input type="text" name="roll_no" placeholder="Enter Roll No (numeric preferred)" required><br>
+        <button type="submit" name="register">Capture & Register Face</button>
+    </form>
+
+    <h3>Train Recognizer (Run after registering several students)</h3>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" name="train">Train Recognizer</button>
+    </form>
+
+    <h3>Take Attendance</h3>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" name="attendance">Mark Attendance (captures one frame)</button>
+    </form>
+
+    <h3>Registered Students</h3>
+    <ul>
+    {% for s in students %}
+        <li>{{ s.name }} ({{ s.roll_no }})</li>
+    {% empty %}
+        <li>No students registered</li>
+    {% endfor %}
+    </ul>
+
+    <h3>Manage Data</h3>
+    <form method="post" action="{% url 'delete_all_students' %}" style="display: inline;">
+        {% csrf_token %}
+        <button type="submit" onclick="return confirm('Are you sure you want to delete ALL students and their data? This action cannot be undone!')" style="background-color: #dc3545; color: white; padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer;">Delete All Students</button>
+    </form>
+    <br><br>
+    <a href="{% url 'download_csv' %}">Download Attendance CSV</a>
+    <p>Notes: This uses OpenCV Haar cascades + LBPH recognizer. For best results use numeric roll_no and good lighting.</p>
+</body>
+</html>
